@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from database import get_session
-from models import User, UserCreate, UserRead
+from models import *
 
 router = APIRouter()
 
@@ -31,3 +31,25 @@ def list_users(skip: int = 0, limit: int = 100, session: Session = Depends(get_s
     statement = select(User).offset(skip).limit(limit)
     users = session.exec(statement).all()
     return users
+
+@router.delete("/users/{user_id}")
+def delete_user(user_id: int, session: Session = Depends(get_session)):
+    user = session.get(User, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    session.delete(user)
+    session.commit()
+    return{"ok":True}
+
+@router.patch("/users/{user_id}", response_model=UserRead)
+def update_user(user_id: int, user: UserUpdate, session: Session = Depends(get_session)):
+    db_user = session.get(User, user_id)
+    if not db_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    user_data = user.model_dump(exclude_unset=True)
+    db_user.sqlmodel_update(user_data)
+    session.add(db_user)
+    session.commit()
+    session.refresh(db_user)
+    return db_user
+    
