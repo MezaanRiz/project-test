@@ -2,7 +2,23 @@
 __pycache__/
 
 
+.venv/
 fastapi-env/
+venv/
+
+migrations/
+alembic.ini/
 
 
 .DS_Store
+
+
+.env
+
+
+*.log
+*.pyc
+
+
+dist/
+build/
